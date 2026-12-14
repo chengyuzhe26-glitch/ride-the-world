@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>和你骑过全世界 · 双人单车四季环游动画</title>
+  <meta name="robots" content="noindex, nofollow, noimageindex">
+  <meta name="description" content="两位好朋友、两辆单车、四季风景与原创华语青春流行风配乐《环游四季》：海岸日出、樱花山谷、金色原野、极光雪原，48 秒无缝循环互动动画。">
+  <meta name="keywords" content="和你骑过全世界,双人单车动画,SVG动画,环游四季,旅行手帐,原创配乐">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="和你骑过全世界 · 双人单车四季环游动画">
+  <meta property="og:description" content="两个好朋友 · 四季 · 一场大冒险。点击开启配乐，一起骑过海岸日出、樱花山谷、金色原野与极光雪原！">
+  <meta property="og:image" content="preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="和你骑过全世界 · 双人单车四季环游动画">
+  <meta name="twitter:description" content="两个好朋友 · 四季 · 一场大冒险。点击开启配乐，一起骑过四季风景！">
+  <meta name="twitter:image" content="preview.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff6d22' stroke='%231d2b34' stroke-width='4'/%3E%3Ccircle cx='21' cy='39' r='8' fill='none' stroke='%23fff6e2' stroke-width='4'/%3E%3Ccircle cx='43' cy='39' r='8' fill='none' stroke='%23fff6e2' stroke-width='4'/%3E%3Cpath d='M21 39 L29 24 L39 39 M29 24 L36 37 M16 26 L21 21' fill='none' stroke='%23fff6e2' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0c1924; overflow: hidden; }
+    .stage { height: 100%; display: flex; align-items: center; justify-content: center; }
+    .poster { display: block; width: min(100vw, 160vh); height: auto; aspect-ratio: 16 / 10; cursor: zoom-in;
+              box-shadow: 0 22px 80px rgba(0, 0, 0, .42); background: #102330; }
+    .dock { position: fixed; left: 50%; top: 13px; transform: translateX(-50%); z-index: 3;
+            display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 6px; border-radius: 999px;
+            background: rgba(12, 25, 36, .72); border: 1px solid rgba(255, 244, 221, .18);
+            color: #fff4dd; font: 600 12.5px/1.3 "Microsoft YaHei", "PingFang SC", sans-serif; letter-spacing: .04em;
+            backdrop-filter: blur(8px); box-shadow: 0 7px 22px rgba(0, 0, 0, .25); white-space: nowrap; }
+    .dock .tip { padding-right: 6px; font-weight: 500; color: rgba(255, 244, 221, .72); }
+    #music, .pick-btn { appearance: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+             padding: 6px 13px 6px 11px; border-radius: 999px; background: #ffca62; color: #1d2b34;
+             font: 700 12.5px/1.3 "Microsoft YaHei", "PingFang SC", sans-serif; letter-spacing: .03em;
+             transition: transform .15s ease, background .2s ease; }
+    .pick-btn { background: rgba(255, 244, 221, .14); color: #fff4dd; border: 1px solid rgba(255, 244, 221, .24); }
+    .pick-btn:hover { background: rgba(255, 244, 221, .24); transform: translateY(-1px); }
+    #music:hover { background: #ffd982; transform: translateY(-1px); }
+    #music:active, .pick-btn:active { transform: translateY(0); }
+    #music .note { font-size: 15px; line-height: 1; display: inline-block; }
+    #music.playing { background: #1897a4; color: #fff8e8; }
+    #music.playing .note { animation: pulse .9s ease-in-out infinite alternate; }
+    #custom-bgm { display: none; }
+    @keyframes pulse { from { transform: translateY(0) rotate(-7deg); opacity: .75; } to { transform: translateY(-3px) rotate(8deg); opacity: 1; } }
+    @media (max-width: 640px) { .dock { top: 8px; font-size: 11.5px; gap: 5px; } .dock .tip { display: none; } #music, .pick-btn { font-size: 11.5px; padding: 6px 10px; } }
+    @media (max-height: 520px) { .dock { top: 5px; } .dock .tip { display: none; } }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <img id="poster" class="poster" src="tour.svg" alt="两位好朋友骑单车环游四季的自包含 SVG 动画《和你骑过全世界》，原创配乐《环游四季》">
+  </main>
+  <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+  <audio id="sfx" src="sfx.mp3" loop preload="auto"></audio>
+  <div class="dock">
+    <button id="music" type="button" aria-pressed="false" title="开启原创配乐并与画面同步从头播放">
+      <span class="note" aria-hidden="true">♪</span><span id="music-label">点击开启原创配乐</span>
+    </button>
+    <label class="pick-btn" for="custom-bgm" title="选择本地任意一首中文流行歌，与画面和剧情音效同步播放">
+      换本地流行歌
+    </label>
+    <input id="custom-bgm" type="file" accept="audio/*">
+    <span class="tip">点击画面全屏</span>
+  </div>
+  <script>
+    const poster = document.getElementById('poster');
+    const bgm = document.getElementById('bgm');
+    const sfx = document.getElementById('sfx');
+    const btn = document.getElementById('music');
+    const label = document.getElementById('music-label');
+    const picker = document.getElementById('custom-bgm');
+    const BASE_SRC = poster.getAttribute('src');
+    let musicStarted = false;
+    let customName = '';
+    let customUrl = '';
+    let syncCounter = 0;
+
+    function refreshUi() {
+      btn.classList.toggle('playing', musicStarted && !bgm.paused);
+      btn.setAttribute('aria-pressed', String(musicStarted && !bgm.paused));
+      const tag = customName ? ('「' + customName + '」') : '原创配乐';
+      if (!musicStarted) label.textContent = '点击开启原创配乐';
+      else if (bgm.paused) label.textContent = tag + '已暂停 · 点击继续';
+      else label.textContent = tag + '播放中 · 点击暂停';
+    }
+
+    async function startFromTop() {
+      try {
+        bgm.pause();
+        sfx.pause();
+        bgm.currentTime = 0;
+        sfx.currentTime = 0;
+        syncCounter += 1;
+        poster.src = BASE_SRC + '?sync=' + syncCounter;
+        await bgm.play();
+        if (customName) {
+          sfx.volume = 0.85;
+          sfx.play().catch(() => {});
+        }
+        musicStarted = true;
+      } catch (err) {
+        musicStarted = false;
+        label.textContent = '浏览器拦截了声音，请再点一次';
+      }
+      refreshUi();
+    }
+
+    picker.addEventListener('change', async (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      if (customUrl) URL.revokeObjectURL(customUrl);
+      customUrl = URL.createObjectURL(file);
+      customName = file.name.replace(/\.[^.]+$/, '').slice(0, 12);
+      bgm.src = customUrl;
+      await startFromTop();
+    });
+
+    btn.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      if (!musicStarted) { await startFromTop(); return; }
+      if (bgm.paused) {
+        try {
+          await bgm.play();
+          if (customName) sfx.play().catch(() => {});
+        } catch (err) { label.textContent = '请再点一次开启声音'; }
+      } else {
+        bgm.pause();
+        sfx.pause();
+      }
+      refreshUi();
+    });
+
+    poster.addEventListener('click', async () => {
+      if (!musicStarted) { await startFromTop(); }
+      try {
+        if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); }
+        else if (document.exitFullscreen) { await document.exitFullscreen(); }
+      } catch (err) {}
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      poster.style.cursor = document.fullscreenElement ? 'zoom-out' : 'zoom-in';
+    });
+    bgm.addEventListener('pause', refreshUi);
+    bgm.addEventListener('play', refreshUi);
+    refreshUi();
+  </script>
+</body>
+</html>
